@@ -618,9 +618,13 @@ class RDB:
     @property
     def data(self) -> typing.Optional[pandas.DataFrame]:
         """
-        Unnamed data from a single dataset loaded from the RDB source
+        The unnamed table's frame, or the only named table's frame if unambiguous.
         """
-        return self.__default_data.frame if self.__default_data else None
+        if self.__default_data:
+            return self.__default_data.frame
+        if len(self.__timeseries) == 1:
+            return next(iter(self.__timeseries.values())).frame
+        return None
 
     def get(self, key: str, __default: T = None) -> typing.Union[RDBTable, T]:
         """
